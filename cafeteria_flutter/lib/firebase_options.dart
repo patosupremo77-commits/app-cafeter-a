@@ -83,3 +83,49 @@ class DefaultFirebaseOptions {
     measurementId: 'G-MS8H930DSB',
   );
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+  static const FirebaseOptions windows = FirebaseOptions(
+    apiKey: 'AIzaSyBtmnPcZNY_JBOkScMRQcDm_bJZaYFTSYA',
+    appId: '1:611120973905:web:21bfb88d60e486e52f1070',
+    messagingSenderId: '611120973905',
+    projectId: 'cafeteria-app-tese',
+    authDomain: 'cafeteria-app-tese.firebaseapp.com',
+    storageBucket: 'cafeteria-app-tese.firebasestorage.app',
+    measurementId: 'G-MS8H930DSB',
+  );
+}
+
+  static const FirebaseOptions windows = FirebaseOptions(
+    apiKey: 'AIzaSyBtmnPcZNY_JBOkScMRQcDm_bJZaYFTSYA',
+    appId: '1:611120973905:web:21bfb88d60e486e52f1070',
+    messagingSenderId: '611120973905',
+    projectId: 'cafeteria-app-tese',
+    authDomain: 'cafeteria-app-tese.firebaseapp.com',
+    storageBucket: 'cafeteria-app-tese.firebasestorage.app',
+    measurementId: 'G-MS8H930DSB',
+  );
+}
+
+  static const FirebaseOptions windows = FirebaseOptions(
+    apiKey: 'AIzaSyBtmnPcZNY_JBOkScMRQcDm_bJZaYFTSYA',
+    appId: '1:611120973905:web:21bfb88d60e486e52f1070',
+    messagingSenderId: '611120973905',
+    projectId: 'cafeteria-app-tese',
+    authDomain: 'cafeteria-app-tese.firebaseapp.com',
+    storageBucket: 'cafeteria-app-tese.firebasestorage.app',
+    measurementId: 'G-MS8H930DSB',
+  );
+}
