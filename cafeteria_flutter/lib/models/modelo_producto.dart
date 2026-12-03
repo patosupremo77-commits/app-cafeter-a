@@ -33,119 +33,17 @@ class Producto {
 
 
 
-class DefaultFirebaseOptions {
-  static FirebaseOptions get currentPlatform {
-    if (kIsWeb) {
-      return web;
-    }
-    switch (defaultTargetPlatform) {
-      case TargetPlatform.android:
-        return android;
-      case TargetPlatform.iOS:
-        return ios;
-      case TargetPlatform.macOS:
-        return macos;
-      case TargetPlatform.windows:
-        return windows;
-      case TargetPlatform.linux:
-        throw UnsupportedError(
-          'DefaultFirebaseOptions have not been configured for linux - '
-          'you can reconfigure this by running the FlutterFire CLI again.',
-        );
-      default:
-        throw UnsupportedError(
-          'DefaultFirebaseOptions are not supported for this platform.',
-        );
-    }
-  }
 
-  static const FirebaseOptions web = FirebaseOptions(
-    apiKey: 'AIzaSyBtmnPcZNY_JBOkScMRQcDm_bJZaYFTSYA',
-    appId: '1:611120973905:web:21c4dee65c15f93a2f1070',
-    messagingSenderId: '611120973905',
-    projectId: 'cafeteria-app-tese',
-    authDomain: 'cafeteria-app-tese.firebaseapp.com',
-    storageBucket: 'cafeteria-app-tese.firebasestorage.app',
-    measurementId: 'G-PRVRP3LXY0',
-  );
 
-  static const FirebaseOptions android = FirebaseOptions(
-    apiKey: 'AIzaSyB1AqjIGT9ByoYfsJDKLEZTKrQuL_xg_4Y',
-    appId: '1:611120973905:android:7ec48caba9d466322f1070',
-    messagingSenderId: '611120973905',
-    projectId: 'cafeteria-app-tese',
-    storageBucket: 'cafeteria-app-tese.firebasestorage.app',
-  );
-  static const FirebaseOptions ios = FirebaseOptions(
-    apiKey: 'AIzaSyCNjLErUR_Mcy7HdFEx4b0ailqu4Pz64Wo',
-    appId: '1:611120973905:ios:f2206c08317ad7e82f1070',
-    messagingSenderId: '611120973905',
-    projectId: 'cafeteria-app-tese',
-    storageBucket: 'cafeteria-app-tese.firebasestorage.app',
-    iosBundleId: 'com.example.cafeteriaApp',
-  );
 
-static const FirebaseOptions android = FirebaseOptions(
-    apiKey: 'AIzaSyB1AqjIGT9ByoYfsJDKLEZTKrQuL_xg_4Y',
-    appId: '1:611120973905:android:7ec48caba9d466322f1070',
-    messagingSenderId: '611120973905',
-    projectId: 'cafeteria-app-tese',
-    storageBucket: 'cafeteria-app-tese.firebasestorage.app',
-  );
-  static const FirebaseOptions ios = FirebaseOptions(
-    apiKey: 'AIzaSyCNjLErUR_Mcy7HdFEx4b0ailqu4Pz64Wo',
-    appId: '1:611120973905:ios:f2206c08317ad7e82f1070',
-    messagingSenderId: '611120973905',
-    projectId: 'cafeteria-app-tese',
-    storageBucket: 'cafeteria-app-tese.firebasestorage.app',
-    iosBundleId: 'com.example.cafeteriaApp',
-  );
 
-static const FirebaseOptions android = FirebaseOptions(
-    apiKey: 'AIzaSyB1AqjIGT9ByoYfsJDKLEZTKrQuL_xg_4Y',
-    appId: '1:611120973905:android:7ec48caba9d466322f1070',
-    messagingSenderId: '611120973905',
-    projectId: 'cafeteria-app-tese',
-    storageBucket: 'cafeteria-app-tese.firebasestorage.app',
-  );
-  static const FirebaseOptions ios = FirebaseOptions(
-    apiKey: 'AIzaSyCNjLErUR_Mcy7HdFEx4b0ailqu4Pz64Wo',
-    appId: '1:611120973905:ios:f2206c08317ad7e82f1070',
-    messagingSenderId: '611120973905',
-    projectId: 'cafeteria-app-tese',
-    storageBucket: 'cafeteria-app-tese.firebasestorage.app',
-    iosBundleId: 'com.example.cafeteriaApp',
-  );
 
-static const FirebaseOptions android = FirebaseOptions(
-    apiKey: 'AIzaSyB1AqjIGT9ByoYfsJDKLEZTKrQuL_xg_4Y',
-    appId: '1:611120973905:android:7ec48caba9d466322f1070',
-    messagingSenderId: '611120973905',
-    projectId: 'cafeteria-app-tese',
-    storageBucket: 'cafeteria-app-tese.firebasestorage.app',
-  );
-  static const FirebaseOptions ios = FirebaseOptions(
-    apiKey: 'AIzaSyCNjLErUR_Mcy7HdFEx4b0ailqu4Pz64Wo',
-    appId: '1:611120973905:ios:f2206c08317ad7e82f1070',
-    messagingSenderId: '611120973905',
-    projectId: 'cafeteria-app-tese',
-    storageBucket: 'cafeteria-app-tese.firebasestorage.app',
-    iosBundleId: 'com.example.cafeteriaApp',
-  );
 
-static const FirebaseOptions android = FirebaseOptions(
-    apiKey: 'AIzaSyB1AqjIGT9ByoYfsJDKLEZTKrQuL_xg_4Y',
-    appId: '1:611120973905:android:7ec48caba9d466322f1070',
-    messagingSenderId: '611120973905',
-    projectId: 'cafeteria-app-tese',
-    storageBucket: 'cafeteria-app-tese.firebasestorage.app',
-  );
-  static const FirebaseOptions ios = FirebaseOptions(
-    apiKey: 'AIzaSyCNjLErUR_Mcy7HdFEx4b0ailqu4Pz64Wo',
-    appId: '1:611120973905:ios:f2206c08317ad7e82f1070',
-    messagingSenderId: '611120973905',
-    projectId: 'cafeteria-app-tese',
-    storageBucket: 'cafeteria-app-tese.firebasestorage.app',
-    iosBundleId: 'com.example.cafeteriaApp',
-  );
+
+
+
+
+
+
+
 
