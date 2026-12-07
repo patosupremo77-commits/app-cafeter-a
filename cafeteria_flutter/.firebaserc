@@ -3,7 +3,1192 @@
     "default": "cafeteria-app-tese"
   }
 }
+import 'dart:async';
+import 'package:flutter/material.dart';
 
+void main() {
+  WidgetsFlutterBinding.ensureInitialized();
+  runApp(const CafeteriaTeseApp());
+}
+
+// ============================================================================
+// 1. PUNTO DE ENTRADA Y TEMA VISUAL DE LA APLICACIÓN
+// ============================================================================
+
+class CafeteriaTeseApp extends StatelessWidget {
+  const CafeteriaTeseApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    const colorSemilla = Color(0xFF7A1C1C); // Tono guinda institucional
+
+    return MaterialApp(
+      title: 'Cafetería TESE - Pedidos y Cocina',
+      debugShowCheckedModeBanner: false,
+      theme: ThemeData(
+        useMaterial3: true,
+        colorScheme: ColorScheme.fromSeed(
+          seedColor: colorSemilla,
+          brightness: Brightness.light,
+        ),
+        scaffoldBackgroundColor: const Color(0xFFF7F5F2),
+        cardTheme: CardThemeData(
+          elevation: 1.5,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
+        ),
+        appBarTheme: const AppBarTheme(
+          centerTitle: false,
+          elevation: 0,
+        ),
+      ),
+      home: const PantallaPrincipalCafeteria(),
+    );
+  }
+}
+
+// ============================================================================
+// 2. MODELOS DE DATOS (PRODUCTOS, CARRITO Y PEDIDOS)
+// ============================================================================
+
+enum CategoriaProducto {
+  todos('Todos'),
+  comida('Comida'),
+  bebidas('Bebidas'),
+  snacks('Snacks');
+
+  final String etiqueta;
+  const CategoriaProducto(this.etiqueta);
+}
+
+enum EstadoPedido {
+  recibido('Recibido', Colors.blue),
+  preparando('En preparación', Colors.orange),
+  listo('Listo para recoger', Colors.green),
+  entregado('Entregado', Colors.grey);
+
+  final String etiqueta;
+  final Color color;
+  const EstadoPedido(this.etiqueta, this.color);
+}
+
+class ProductoCafeteria {
+  final String id;
+  final String nombre;
+  final String descripcion;
+  final double precio;
+  final CategoriaProducto categoria;
+  final int tiempoEstimadoMin;
+  final bool disponible;
+  final IconData icono;
+
+  const ProductoCafeteria({
+    required this.id,
+    required this.nombre,
+    required this.descripcion,
+    required this.precio,
+    required this.categoria,
+    required this.tiempoEstimadoMin,
+    this.disponible = true,
+    required this.icono,
+  });
+}
+
+class ItemCarrito {
+  final ProductoCafeteria producto;
+  int cantidad;
+  String notaEspecial;
+
+  ItemCarrito({
+    required this.producto,
+    this.cantidad = 1,
+    this.notaEspecial = '',
+  });
+
+  double get subtotal => producto.precio * cantidad;
+}
+
+class PedidoCafeteria {
+  final String folio;
+  final String nombreCliente;
+  final List<ItemCarrito> items;
+  final double total;
+  final DateTime horaCreacion;
+  EstadoPedido estado;
+
+  PedidoCafeteria({
+    required this.folio,
+    required this.nombreCliente,
+    required this.items,
+    required this.total,
+    required this.horaCreacion,
+    this.estado = EstadoPedido.recibido,
+  });
+}
+
+// ============================================================================
+// 3. CATÁLOGO INICIAL DE EJEMPLO
+// ============================================================================
+
+const List<ProductoCafeteria> catalogoInicial = [
+  ProductoCafeteria(
+    id: 'prod-1',
+    nombre: 'Chilaquiles Verdes con Pollo',
+    descripcion: 'Totopos crujientes, salsa verde casera, crema, queso y pollo deshebrado.',
+    precio: 58.0,
+    categoria: CategoriaProducto.comida,
+    tiempoEstimadoMin: 10,
+    icono: Icons.flatware,
+  ),
+  ProductoCafeteria(
+    id: 'prod-2',
+    nombre: 'Sincronizada Doble de Jamón',
+    descripcion: 'Tortillas de harina, queso manchego, jamón y pico de gallo.',
+    precio: 36.0,
+    categoria: CategoriaProducto.comida,
+    tiempoEstimadoMin: 7,
+    icono: Icons.lunch_dining,
+  ),
+  ProductoCafeteria(
+    id: 'prod-3',
+    nombre: 'Torta de Milanesa',
+    descripcion: 'Telera dorada, milanesa empanizada, frijoles, jitomate, aguacate y chipotle.',
+    precio: 52.0,
+    categoria: CategoriaProducto.comida,
+    tiempoEstimadoMin: 9,
+    icono: Icons.fastfood,
+  ),
+  ProductoCafeteria(
+    id: 'prod-4',
+    nombre: 'Café Americano Grande',
+    descripcion: 'Café de grano recién molido, caliente o en las rocas.',
+    precio: 24.0,
+    categoria: CategoriaProducto.bebidas,
+    tiempoEstimadoMin: 3,
+    icono: Icons.coffee,
+  ),
+  ProductoCafeteria(
+    id: 'prod-5',
+    nombre: 'Agua de Jamaica Fresca (1L)',
+    descripcion: 'Infusión natural de flor de jamaica endulzada al punto.',
+    precio: 22.0,
+    categoria: CategoriaProducto.bebidas,
+    tiempoEstimadoMin: 2,
+    icono: Icons.local_drink,
+  ),
+  ProductoCafeteria(
+    id: 'prod-6',
+    nombre: 'Frappé de Mocha',
+    descripcion: 'Bebida helada con chocolate, espresso, leche y crema batida.',
+    precio: 45.0,
+    categoria: CategoriaProducto.bebidas,
+    tiempoEstimadoMin: 5,
+    icono: Icons.icecream,
+  ),
+  ProductoCafeteria(
+    id: 'prod-7',
+    nombre: 'Orden de Hot Cakes (3 pzas)',
+    descripcion: 'Esponjosos con miel de maple, mantequilla y plátano.',
+    precio: 42.0,
+    categoria: CategoriaProducto.snacks,
+    tiempoEstimadoMin: 8,
+    icono: Icons.breakfast_dining,
+  ),
+  ProductoCafeteria(
+    id: 'prod-8',
+    nombre: 'Papas Gajo con Queso',
+    descripcion: 'Papas sazonadas al horno acompañadas de aderezo de queso cheddar.',
+    precio: 38.0,
+    categoria: CategoriaProducto.snacks,
+    tiempoEstimadoMin: 6,
+    icono: Icons.tapas,
+  ),
+];
+
+// ============================================================================
+// 4. PANTALLA PRINCIPAL CON NAVEGACIÓN POR PESTAÑAS
+// ============================================================================
+
+class PantallaPrincipalCafeteria extends StatefulWidget {
+  const PantallaPrincipalCafeteria({super.key});
+
+  @override
+  State<PantallaPrincipalCafeteria> createState() =>
+      _PantallaPrincipalCafeteriaState();
+}
+
+class _PantallaPrincipalCafeteriaState
+    extends State<PantallaPrincipalCafeteria> {
+  int _indiceTab = 0;
+
+  // Estado del carrito: clave = id del producto
+  final Map<String, ItemCarrito> _carrito = {};
+
+  // Lista de pedidos enviados (compartida entre "Mis Pedidos" y "Cocina KDS")
+  final List<PedidoCafeteria> _pedidos = [];
+
+  int _contadorFolio = 101;
+  Timer? _temporizadorSimulacion;
+
+  @override
+  void initState() {
+    super.initState();
+    // Simula avance automático de pedidos para probar el flujo en tiempo real
+    _temporizadorSimulacion = Timer.periodic(
+      const Duration(seconds: 12),
+      (_) => _avanzarUnPedidoAutomaticamente(),
+    );
+  }
+
+  @override
+  void dispose() {
+    _temporizadorSimulacion?.cancel();
+    super.dispose();
+  }
+
+  void _avanzarUnPedidoAutomaticamente() {
+    if (!mounted) return;
+    final index = _pedidos.indexWhere(
+      (p) => p.estado == EstadoPedido.recibido || p.estado == EstadoPedido.preparando,
+    );
+    if (index != -1) {
+      setState(() {
+        final actual = _pedidos[index].estado;
+        if (actual == EstadoPedido.recibido) {
+          _pedidos[index].estado = EstadoPedido.preparando;
+        } else if (actual == EstadoPedido.preparando) {
+          _pedidos[index].estado = EstadoPedido.listo;
+        }
+      });
+    }
+  }
+
+  int get _totalArticulosCarrito =>
+      _carrito.values.fold(0, (suma, item) => suma + item.cantidad);
+
+  double get _subtotalCarrito =>
+      _carrito.values.fold(0.0, (suma, item) => suma + item.subtotal);
+
+  void _agregarAlCarrito(ProductoCafeteria producto, {String nota = ''}) {
+    setState(() {
+      if (_carrito.containsKey(producto.id)) {
+        _carrito[producto.id]!.cantidad += 1;
+        if (nota.isNotEmpty) {
+          _carrito[producto.id]!.notaEspecial = nota;
+        }
+      } else {
+        _carrito[producto.id] = ItemCarrito(
+          producto: producto,
+          cantidad: 1,
+          notaEspecial: nota,
+        );
+      }
+    });
+
+    ScaffoldMessenger.of(context).hideCurrentSnackBar();
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text('Agregado: ${producto.nombre}'),
+        duration: const Duration(seconds: 1),
+        behavior: SnackBarBehavior.floating,
+      ),
+    );
+  }
+
+  void _cambiarCantidad(String productoId, int delta) {
+    setState(() {
+      final item = _carrito[productoId];
+      if (item == null) return;
+      final nuevaCantidad = item.cantidad + delta;
+      if (nuevaCantidad <= 0) {
+        _carrito.remove(productoId);
+      } else {
+        item.cantidad = nuevaCantidad;
+      }
+    });
+  }
+
+  void _confirmarPedido(String nombreCliente, double propina) {
+    if (_carrito.isEmpty) return;
+
+    final itemsCopia = _carrito.values
+        .map(
+          (item) => ItemCarrito(
+            producto: item.producto,
+            cantidad: item.cantidad,
+            notaEspecial: item.notaEspecial,
+          ),
+        )
+        .toList();
+
+    final totalFinal = _subtotalCarrito + propina;
+    final folioGenerado = 'TESE-${_contadorFolio++}';
+
+    final nuevoPedido = PedidoCafeteria(
+      folio: folioGenerado,
+      nombreCliente: nombreCliente.trim().isEmpty
+          ? 'Alumno / Invitado'
+          : nombreCliente.trim(),
+      items: itemsCopia,
+      total: totalFinal,
+      horaCreacion: DateTime.now(),
+      estado: EstadoPedido.recibido,
+    );
+
+    setState(() {
+      _pedidos.insert(0, nuevoPedido);
+      _carrito.clear();
+      _indiceTab = 1; // Cambia automáticamente a la pestaña de Pedidos
+    });
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text('Pedido $folioGenerado enviado a cocina.'),
+        backgroundColor: Colors.green.shade700,
+        behavior: SnackBarBehavior.floating,
+      ),
+    );
+  }
+
+  void _cambiarEstadoPedido(String folio, EstadoPedido nuevoEstado) {
+    setState(() {
+      final index = _pedidos.indexWhere((p) => p.folio == folio);
+      if (index != -1) {
+        _pedidos[index].estado = nuevoEstado;
+      }
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final pantallas = [
+      PestanaMenu(
+        catalogo: catalogoInicial,
+        carrito: _carrito,
+        onAgregar: _agregarAlCarrito,
+        onCambiarCantidad: _cambiarCantidad,
+        onAbrirCarrito: () => _mostrarHojaCarrito(context),
+      ),
+      PestanaMisPedidos(
+        pedidos: _pedidos,
+        onIrAlMenu: () => setState(() => _indiceTab = 0),
+      ),
+      PestanaCocinaKds(
+        pedidos: _pedidos,
+        onCambiarEstado: _cambiarEstadoPedido,
+      ),
+    ];
+
+    return Scaffold(
+      appBar: AppBar(
+        title: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text(
+              'Cafetería TESE',
+              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 20),
+            ),
+            Text(
+              'Pedidos rápidos • Barra y cocina',
+              style: TextStyle(
+                fontSize: 12,
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
+            ),
+          ],
+        ),
+        actions: [
+          Stack(
+            alignment: Alignment.center,
+            children: [
+              IconButton(
+                tooltip: 'Ver carrito',
+                icon: const Icon(Icons.shopping_bag_outlined),
+                onPressed: () => _mostrarHojaCarrito(context),
+              ),
+              if (_totalArticulosCarrito > 0)
+                Positioned(
+                  right: 6,
+                  top: 6,
+                  child: Container(
+                    padding: const EdgeInsets.all(4),
+                    decoration: BoxDecoration(
+                      color: Theme.of(context).colorScheme.primary,
+                      shape: BoxShape.circle,
+                    ),
+                    constraints: const BoxConstraints(minWidth: 18, minHeight: 18),
+                    child: Text(
+                      '$_totalArticulosCarrito',
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 11,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+          const SizedBox(width: 8),
+        ],
+      ),
+      body: pantallas[_indiceTab],
+      bottomNavigationBar: NavigationBar(
+        selectedIndex: _indiceTab,
+        onDestinationSelected: (idx) => setState(() => _indiceTab = idx),
+        destinations: [
+          const NavigationDestination(
+            icon: Icon(Icons.restaurant_menu_outlined),
+            selectedIcon: Icon(Icons.restaurant_menu),
+            label: 'Menú',
+          ),
+          NavigationDestination(
+            icon: Badge(
+              isLabelVisible: _pedidos.isNotEmpty,
+              label: Text('${_pedidos.length}'),
+              child: const Icon(Icons.receipt_long_outlined),
+            ),
+            selectedIcon: Badge(
+              isLabelVisible: _pedidos.isNotEmpty,
+              label: Text('${_pedidos.length}'),
+              child: const Icon(Icons.receipt_long),
+            ),
+            label: 'Mis Pedidos',
+          ),
+          const NavigationDestination(
+            icon: Icon(Icons.soup_kitchen_outlined),
+            selectedIcon: Icon(Icons.soup_kitchen),
+            label: 'Cocina (KDS)',
+          ),
+        ],
+      ),
+      floatingActionButton: _indiceTab == 0 && _totalArticulosCarrito > 0
+          ? FloatingActionButton.extended(
+              onPressed: () => _mostrarHojaCarrito(context),
+              icon: const Icon(Icons.shopping_cart_checkout),
+              label: Text(
+                'Ver carrito ($_totalArticulosCarrito) • \$${_subtotalCarrito.toStringAsFixed(2)}',
+              ),
+            )
+          : null,
+    );
+  }
+
+  void _mostrarHojaCarrito(BuildContext context) {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (_) => HojaResumenCarrito(
+        carrito: _carrito,
+        onCambiarCantidad: _cambiarCantidad,
+        onConfirmarPedido: _confirmarPedido,
+      ),
+    );
+  }
+}
+
+// ============================================================================
+// 5. PESTAÑA 1: MENÚ CON FILTROS, BÚSQUEDA Y TARJETAS
+// ============================================================================
+
+class PestanaMenu extends StatefulWidget {
+  final List<ProductoCafeteria> catalogo;
+  final Map<String, ItemCarrito> carrito;
+  final void Function(ProductoCafeteria, {String nota}) onAgregar;
+  final void Function(String productoId, int delta) onCambiarCantidad;
+  final VoidCallback onAbrirCarrito;
+
+  const PestanaMenu({
+    super.key,
+    required this.catalogo,
+    required this.carrito,
+    required this.onAgregar,
+    required this.onCambiarCantidad,
+    required this.onAbrirCarrito,
+  });
+
+  @override
+  State<PestanaMenu> createState() => _PestanaMenuState();
+}
+
+class _PestanaMenuState extends State<PestanaMenu> {
+  CategoriaProducto _categoriaSeleccionada = CategoriaProducto.todos;
+  String _textoBusqueda = '';
+  final TextEditingController _busquedaController = TextEditingController();
+
+  @override
+  void dispose() {
+    _busquedaController.dispose();
+    super.dispose();
+  }
+
+  List<ProductoCafeteria> get _productosFiltrados {
+    return widget.catalogo.where((prod) {
+      final coincideCategoria =
+          _categoriaSeleccionada == CategoriaProducto.todos ||
+              prod.categoria == _categoriaSeleccionada;
+      final consulta = _textoBusqueda.trim().toLowerCase();
+      final coincideTexto = consulta.isEmpty ||
+          prod.nombre.toLowerCase().contains(consulta) ||
+          prod.descripcion.toLowerCase().contains(consulta);
+      return coincideCategoria && coincideTexto;
+    }).toList();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final lista = _productosFiltrados;
+
+    return Column(
+      children: [
+        // Barra de búsqueda
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+          child: TextField(
+            controller: _busquedaController,
+            onChanged: (valor) => setState(() => _textoBusqueda = valor),
+            decoration: InputDecoration(
+              hintText: 'Buscar chilaquiles, café, sincronizada...',
+              prefixIcon: const Icon(Icons.search),
+              suffixIcon: _textoBusqueda.isNotEmpty
+                  ? IconButton(
+                      icon: const Icon(Icons.clear),
+                      onPressed: () {
+                        _busquedaController.clear();
+                        setState(() => _textoBusqueda = '');
+                      },
+                    )
+                  : null,
+              filled: true,
+              fillColor: Colors.white,
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(14),
+                borderSide: BorderSide.none,
+              ),
+            ),
+          ),
+        ),
+
+        // Chips de categorías
+        SizedBox(
+          height: 46,
+          child: ListView.separated(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            scrollDirection: Axis.horizontal,
+            itemCount: CategoriaProducto.values.length,
+            separatorBuilder: (_, __) => const SizedBox(width: 8),
+            itemBuilder: (context, index) {
+              final cat = CategoriaProducto.values[index];
+              final seleccionada = cat == _categoriaSeleccionada;
+              return ChoiceChip(
+                label: Text(cat.etiqueta),
+                selected: seleccionada,
+                onSelected: (_) => setState(() => _categoriaSeleccionada = cat),
+              );
+            },
+          ),
+        ),
+        const SizedBox(height: 8),
+
+        // Lista de productos
+        Expanded(
+          child: lista.isEmpty
+              ? const Center(
+                  child: Text('No encontramos platillos con ese filtro.'),
+                )
+              : ListView.builder(
+                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 96),
+                  itemCount: lista.length,
+                  itemBuilder: (context, index) {
+                    final prod = lista[index];
+                    final cantidadEnCarrito =
+                        widget.carrito[prod.id]?.cantidad ?? 0;
+
+                    return TarjetaProducto(
+                      producto: prod,
+                      cantidadEnCarrito: cantidadEnCarrito,
+                      onAgregar: () => widget.onAgregar(prod),
+                      onSumar: () => widget.onCambiarCantidad(prod.id, 1),
+                      onRestar: () => widget.onCambiarCantidad(prod.id, -1),
+                    );
+                  },
+                ),
+        ),
+      ],
+    );
+  }
+}
+
+class TarjetaProducto extends StatelessWidget {
+  final ProductoCafeteria producto;
+  final int cantidadEnCarrito;
+  final VoidCallback onAgregar;
+  final VoidCallback onSumar;
+  final VoidCallback onRestar;
+
+  const TarjetaProducto({
+    super.key,
+    required this.producto,
+    required this.cantidadEnCarrito,
+    required this.onAgregar,
+    required this.onSumar,
+    required this.onRestar,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final colores = Theme.of(context).colorScheme;
+
+    return Card(
+      margin: const EdgeInsets.only(bottom: 12),
+      color: Colors.white,
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // Ícono / miniatura del platillo
+            Container(
+              width: 64,
+              height: 64,
+              decoration: BoxDecoration(
+                color: colores.primaryContainer.withValues(alpha: 0.45),
+                borderRadius: BorderRadius.circular(14),
+              ),
+              child: Icon(
+                producto.icono,
+                size: 32,
+                color: colores.primary,
+              ),
+            ),
+            const SizedBox(width: 14),
+
+            // Detalles del producto
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          producto.nombre,
+                          style: const TextStyle(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 16,
+                          ),
+                        ),
+                      ),
+                      Text(
+                        '\$${producto.precio.toStringAsFixed(2)}',
+                        style: TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 16,
+                          color: colores.primary,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    producto.descripcion,
+                    style: TextStyle(
+                      fontSize: 13,
+                      color: colores.onSurfaceVariant,
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+
+                  // Tiempo estimado y controles de cantidad
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Row(
+                        children: [
+                          Icon(
+                            Icons.schedule,
+                            size: 15,
+                            color: colores.onSurfaceVariant,
+                          ),
+                          const SizedBox(width: 4),
+                          Text(
+                            '~${producto.tiempoEstimadoMin} min',
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: colores.onSurfaceVariant,
+                            ),
+                          ),
+                        ],
+                      ),
+                      cantidadEnCarrito == 0
+                          ? FilledButton.tonalIcon(
+                              onPressed: producto.disponible ? onAgregar : null,
+                              icon: const Icon(Icons.add, size: 18),
+                              label: const Text('Agregar'),
+                            )
+                          : Container(
+                              decoration: BoxDecoration(
+                                color: colores.primaryContainer,
+                                borderRadius: BorderRadius.circular(20),
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  IconButton(
+                                    visualDensity: VisualDensity.compact,
+                                    onPressed: onRestar,
+                                    icon: const Icon(Icons.remove, size: 18),
+                                  ),
+                                  Padding(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 8,
+                                    ),
+                                    child: Text(
+                                      '$cantidadEnCarrito',
+                                      style: const TextStyle(
+                                        fontWeight: FontWeight.bold,
+                                      ),
+                                    ),
+                                  ),
+                                  IconButton(
+                                    visualDensity: VisualDensity.compact,
+                                    onPressed: onSumar,
+                                    icon: const Icon(Icons.add, size: 18),
+                                  ),
+                                ],
+                              ),
+                            ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+// ============================================================================
+// 6. HOJA MODAL DEL CARRITO Y CONFIRMACIÓN DE PEDIDO
+// ============================================================================
+
+class HojaResumenCarrito extends StatefulWidget {
+  final Map<String, ItemCarrito> carrito;
+  final void Function(String productoId, int delta) onCambiarCantidad;
+  final void Function(String nombreCliente, double propina) onConfirmarPedido;
+
+  const HojaResumenCarrito({
+    super.key,
+    required this.carrito,
+    required this.onCambiarCantidad,
+    required this.onConfirmarPedido,
+  });
+
+  @override
+  State<HojaResumenCarrito> createState() => _HojaResumenCarritoState();
+}
+
+class _HojaResumenCarritoState extends State<HojaResumenCarrito> {
+  final TextEditingController _nombreController = TextEditingController();
+  double _propina = 0.0;
+
+  @override
+  void dispose() {
+    _nombreController.dispose();
+    super.dispose();
+  }
+
+  double get _subtotal =>
+      widget.carrito.values.fold(0.0, (suma, item) => suma + item.subtotal);
+
+  @override
+  Widget build(BuildContext context) {
+    final items = widget.carrito.values.toList();
+    final total = _subtotal + _propina;
+
+    return Padding(
+      padding: EdgeInsets.fromLTRB(
+        20,
+        16,
+        20,
+        MediaQuery.of(context).viewInsets.bottom + 24,
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              const Text(
+                'Tu carrito',
+                style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+              ),
+              IconButton(
+                onPressed: () => Navigator.pop(context),
+                icon: const Icon(Icons.close),
+              ),
+            ],
+          ),
+          const Divider(),
+          if (items.isEmpty)
+            const Padding(
+              padding: EdgeInsets.symmetric(vertical: 32),
+              child: Center(
+                child: Text('Tu carrito está vacío. Agrega algún platillo.'),
+              ),
+            )
+          else ...[
+            ConstrainedBox(
+              constraints: const BoxConstraints(maxHeight: 240),
+              child: ListView.separated(
+                shrinkWrap: true,
+                itemCount: items.length,
+                separatorBuilder: (_, __) => const Divider(height: 12),
+                itemBuilder: (context, index) {
+                  final item = items[index];
+                  return Row(
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              item.producto.nombre,
+                              style: const TextStyle(fontWeight: FontWeight.w600),
+                            ),
+                            Text(
+                              '\$${item.producto.precio.toStringAsFixed(2)} c/u',
+                              style: const TextStyle(fontSize: 12),
+                            ),
+                          ],
+                        ),
+                      ),
+                      Row(
+                        children: [
+                          IconButton(
+                            visualDensity: VisualDensity.compact,
+                            onPressed: () {
+                              widget.onCambiarCantidad(item.producto.id, -1);
+                              setState(() {});
+                            },
+                            icon: const Icon(Icons.remove_circle_outline),
+                          ),
+                          Text('${item.cantidad}'),
+                          IconButton(
+                            visualDensity: VisualDensity.compact,
+                            onPressed: () {
+                              widget.onCambiarCantidad(item.producto.id, 1);
+                              setState(() {});
+                            },
+                            icon: const Icon(Icons.add_circle_outline),
+                          ),
+                        ],
+                      ),
+                      SizedBox(
+                        width: 72,
+                        child: Text(
+                          '\$${item.subtotal.toStringAsFixed(2)}',
+                          textAlign: TextAlign.right,
+                          style: const TextStyle(fontWeight: FontWeight.bold),
+                        ),
+                      ),
+                    ],
+                  );
+                },
+              ),
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              controller: _nombreController,
+              decoration: const InputDecoration(
+                labelText: 'Nombre o matrícula (para llamarte)',
+                border: OutlineInputBorder(),
+              ),
+            ),
+            const SizedBox(height: 12),
+            const Text(
+              'Propina opcional:',
+              style: TextStyle(fontWeight: FontWeight.w600),
+            ),
+            const SizedBox(height: 6),
+            Wrap(
+              spacing: 8,
+              children: [0.0, 5.0, 10.0, 15.0].map((monto) {
+                return ChoiceChip(
+                  label: Text(monto == 0 ? 'Sin propina' : '+\$${monto.toStringAsFixed(0)}'),
+                  selected: _propina == monto,
+                  onSelected: (_) => setState(() => _propina = monto),
+                );
+              }).toList(),
+            ),
+            const SizedBox(height: 14),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                const Text(
+                  'Total a pagar:',
+                  style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold),
+                ),
+                Text(
+                  '\$${total.toStringAsFixed(2)}',
+                  style: TextStyle(
+                    fontSize: 20,
+                    fontWeight: FontWeight.bold,
+                    color: Theme.of(context).colorScheme.primary,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 16),
+            FilledButton.icon(
+              onPressed: () {
+                final nombre = _nombreController.text;
+                final propinaElegida = _propina;
+                Navigator.pop(context);
+                widget.onConfirmarPedido(nombre, propinaElegida);
+              },
+              icon: const Icon(Icons.check_circle_outline),
+              label: const Padding(
+                padding: EdgeInsets.symmetric(vertical: 12),
+                child: Text(
+                  'Confirmar pedido',
+                  style: TextStyle(fontSize: 16),
+                ),
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+// ============================================================================
+// 7. PESTAÑA 2: SEGUIMIENTO DE PEDIDOS DEL CLIENTE
+// ============================================================================
+
+class PestanaMisPedidos extends StatelessWidget {
+  final List<PedidoCafeteria> pedidos;
+  final VoidCallback onIrAlMenu;
+
+  const PestanaMisPedidos({
+    super.key,
+    required this.pedidos,
+    required this.onIrAlMenu,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    if (pedidos.isEmpty) {
+      return Center(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(Icons.receipt_long, size: 56, color: Colors.grey),
+              const SizedBox(height: 12),
+              const Text(
+                'Aún no has realizado pedidos',
+                style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold),
+              ),
+              const SizedBox(height: 6),
+              const Text(
+                'Explora el menú y arma tu orden para ver su estado en tiempo real.',
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 16),
+              FilledButton(
+                onPressed: onIrAlMenu,
+                child: const Text('Ir al menú'),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
+    return ListView.builder(
+      padding: const EdgeInsets.all(16),
+      itemCount: pedidos.length,
+      itemBuilder: (context, index) {
+        final pedido = pedidos[index];
+        return Card(
+          margin: const EdgeInsets.only(bottom: 14),
+          color: Colors.white,
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(
+                      pedido.folio,
+                      style: const TextStyle(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 17,
+                      ),
+                    ),
+                    Chip(
+                      label: Text(
+                        pedido.estado.etiqueta,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      backgroundColor: pedido.estado.color,
+                    ),
+                  ],
+                ),
+                Text('Cliente: ${pedido.nombreCliente}'),
+                const Divider(height: 18),
+                ...pedido.items.map(
+                  (item) => Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 2),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text('${item.cantidad}x ${item.producto.nombre}'),
+                        Text('\$${item.subtotal.toStringAsFixed(2)}'),
+                      ],
+                    ),
+                  ),
+                ),
+                const Divider(height: 18),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    const Text(
+                      'Total',
+                      style: TextStyle(fontWeight: FontWeight.bold),
+                    ),
+                    Text(
+                      '\$${pedido.total.toStringAsFixed(2)}',
+                      style: const TextStyle(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 16,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+// ============================================================================
+// 8. PESTAÑA 3: PANEL DE COCINA / BARRA (KDS)
+// ============================================================================
+
+class PestanaCocinaKds extends StatelessWidget {
+  final List<PedidoCafeteria> pedidos;
+  final void Function(String folio, EstadoPedido nuevoEstado) onCambiarEstado;
+
+  const PestanaCocinaKds({
+    super.key,
+    required this.pedidos,
+    required this.onCambiarEstado,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final activos =
+        pedidos.where((p) => p.estado != EstadoPedido.entregado).toList();
+
+    if (activos.isEmpty) {
+      return const Center(
+        child: Text('No hay comandas pendientes en cocina en este momento.'),
+      );
+    }
+
+    return ListView.builder(
+      padding: const EdgeInsets.all(16),
+      itemCount: activos.length,
+      itemBuilder: (context, index) {
+        final pedido = activos[index];
+
+        return Card(
+          margin: const EdgeInsets.only(bottom: 14),
+          color: Colors.white,
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(
+                      '${pedido.folio} • ${pedido.nombreCliente}',
+                      style: const TextStyle(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 16,
+                      ),
+                    ),
+                    Text(
+                      pedido.estado.etiqueta,
+                      style: TextStyle(
+                        fontWeight: FontWeight.bold,
+                        color: pedido.estado.color,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                ...pedido.items.map(
+                  (item) => Text('• ${item.cantidad}x ${item.producto.nombre}'),
+                ),
+                const SizedBox(height: 12),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    OutlinedButton(
+                      onPressed: () => onCambiarEstado(
+                        pedido.folio,
+                        EstadoPedido.preparando,
+                      ),
+                      child: const Text('Preparar'),
+                    ),
+                    FilledButton.tonal(
+                      onPressed: () => onCambiarEstado(
+                        pedido.folio,
+                        EstadoPedido.listo,
+                      ),
+                      child: const Text('Marcar listo'),
+                    ),
+                    FilledButton(
+                      onPressed: () => onCambiarEstado(
+                        pedido.folio,
+                        EstadoPedido.entregado,
+                      ),
+                      child: const Text('Entregado'),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
 
 
 
